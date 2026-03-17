@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>作品集 | 创意工作室 · 整屏滑动版</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== 导航栏（固定） ========== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 12px 0;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #1d1d1f;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #1d1d1f;
+            font-size: 0.95rem;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ff6b35;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #1d1d1f;
+        }
+
+        /* ========== 全屏滚动容器 ========== */
+        .scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .full-screen-section {
+            height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            padding: 80px 24px 40px;
+            position: relative;
+        }
+
+        .section-content {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* 个人简介 */
+        .hero-section {
+            background-color: #f5f5f7;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 0;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #1d1d1f 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.3rem;
+            color: #86868b;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 通用模块标题 */
+        .section-module {
+            margin-bottom: 0;
+            position: relative;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 24px;
+            padding: 0 4px;
+        }
+
+        .module-title {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.003em;
+            color: #1d1d1f;
+        }
+
+        .module-subtitle {
+            font-size: 1.2rem;
+            color: #86868b;
+            font-weight: 400;
+            margin-left: 20px;
+        }
+
+        .module-link {
+            color: #ff6b35;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.2s;
+        }
+
+        .module-link:hover {
+            gap: 10px;
+        }
+
+        /* 横向滚动卡片（用于漫画、海报、文章部分） */
+        .scroll-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-left: 40px;
+            margin-right: 40px;
+        }
+
+        .horizontal-scroll {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 24px;
+            padding: 8px 4px 24px 4px;
+            margin: 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .horizontal-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.2s, opacity 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0.9;
+        }
+        .scroll-arrow:hover {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .scroll-arrow.left {
+            left: -80px;
+        }
+        .scroll-arrow.right {
+            right: -80px;
+        }
+        .scroll-arrow i {
+            font-size: 1.2rem;
+            color: #1d1d1f;
+        }
+
+        /* ===== 新卡片样式：图片铺满，文字悬浮 ===== */
+        .scroll-card {
+            flex: 0 0 280px;
+            scroll-snap-align: start;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            aspect-ratio: 3 / 4; /* 保持正方形 */
+            background: #f0f0f0; /* 图片加载前的背景 */
+        }
+
+        .scroll-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 图片容器 - 铺满整个卡片 */
+        .card-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.3s ease;
+        }
+
+        .scroll-card:hover .card-image {
+            transform: scale(1.05); /* 悬停时图片放大 */
+        }
+
+        /* 文字悬浮层 */
+        .card-info-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 16px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            pointer-events: none; /* 允许点击穿透到卡片 */
+        }
+
+        .card-info-overlay .card-category-tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #ff6b35; /* 橙色标签在深色背景上醒目 */
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .card-info-overlay .card-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: white;
+            margin-bottom: 4px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-info-overlay .card-description {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.9);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 移除旧的卡片内边距等样式（可选保留，但不再使用） */
+        .card-thumbnail, .card-info {
+            display: none;
+        }
+
+        /* 页脚 */
+        .footer {
+            margin-top: 40px;
+            padding: 20px 0 0;
+            border-top: 1px solid #d2d2d7;
+            text-align: center;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-links {
+            display: flex;
+            gap: 30px;
+        }
+        .footer-links a {
+            text-decoration: none;
+            color: #515154;
+            font-size: 0.9rem;
+        }
+        .footer-links a:hover {
+            color: #ff6b35;
+        }
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+        .social-links a {
+            color: #515154;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        /* 悬浮二维码 */
+        .qr-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 8px;
+            z-index: 900;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .qr-float:hover {
+            transform: scale(1.05);
+        }
+        .qr-float img {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+        .qr-label {
+            position: absolute;
+            top: -30px;
+            right: 0;
+            background: #1d1d1f;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .qr-float:hover .qr-label {
+            opacity: 1;
+        }
+
+        /* ========== 视频专区专用样式 ========== */
+        .video-section {
+            padding: 0;
+            background-color: #000;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+        #bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 100px 40px 40px 40px;
+        }
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .video-header .module-title {
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .video-header .module-subtitle {
+            color: rgba(255,255,255,0.8);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .video-info {
+            position: absolute;
+            bottom: 100px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .video-title {
+            font-size: 2rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .video-desc {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 600px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        /* 自定义控件 */
+        .video-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 40px;
+            right: 120px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 3;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 40px;
+            color: white;
+        }
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .control-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .progress-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .progress-bar input[type="range"] {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            outline: none;
+        }
+        .progress-bar input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            background: #ff6b35;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .time-display {
+            font-size: 0.9rem;
+            font-family: monospace;
+            min-width: 90px;
+            text-align: center;
+        }
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .volume-control input[type="range"] {
+            width: 80px;
+            height: 5px;
+            -webkit-appearance: none;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            outline: none;
+        }
+        .volume-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #ff6b35;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        /* 左右箭头（视频部分专用） */
+        .video-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            color: white;
+            font-size: 1.5rem;
+            transition: background 0.2s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .video-arrow.left {
+            left: 20px;
+        }
+        .video-arrow.right {
+            right: 20px;
+        }
+        .video-arrow:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.1rem;
+            }
+            .module-title {
+                font-size: 1.6rem;
+            }
+            .module-subtitle {
+                font-size: 1rem;
+                margin-left: 10px;
+            }
+            .scroll-card {
+                flex: 0 0 240px;
+            }
+            .scroll-arrow {
+                width: 32px;
+                height: 32px;
+            }
+            .scroll-arrow.left {
+                left: -10px;
+            }
+            .scroll-arrow.right {
+                right: -10px;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .qr-float {
+                width: 70px;
+                height: 70px;
+                bottom: 20px;
+                right: 20px;
+            }
+            /* 视频控件移动端适配 */
+            .video-controls {
+                flex-wrap: wrap;
+                gap: 10px;
+                bottom: 15px;
+                left: 15px;
+                right: 15px;
+            }
+            .video-title {
+                font-size: 1.5rem;
+            }
+            .video-info {
+                bottom: 120px;
+                left: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- 固定导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">创意工作室</a>
+            <div class="nav-links">
+                <a href="#section1">首页</a>
+                <a href="#section2">漫画</a>
+                <a href="#section3">海报</a>
+                <a href="#section4">视频</a>
+                <a href="#section5">文章</a>
+            </div>
+            <button class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- 全屏滚动容器 -->
+    <div class="scroll-container">
+        <!-- 第一部分：个人简介 -->
+        <section class="full-screen-section hero-section" id="section1">
+            <div class="section-content">
+                <div class="hero">
+                    <h1>创意作品集</h1>
+                    <p>漫画 · 海报 · 视频 · 文章<br>探索视觉与文字的无限可能</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第二部分：漫画作品 -->
+        <section class="full-screen-section" id="section2">
+            <div class="section-content">
+                <div class="section-module">
+                    <div class="module-header">
+                        <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+                            <h2 class="module-title">纸上剧场</h2>
+                            <span class="module-subtitle">漫画作品</span>
+                        </div>
+                        <a href="#" class="module-link">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="scroll-wrapper">
+                        <div class="scroll-arrow left" data-target="manga"><i class="fas fa-chevron-left"></i></div>
+                        <div class="scroll-arrow right" data-target="manga"><i class="fas fa-chevron-right"></i></div>
+                        <div class="horizontal-scroll" id="scroll-manga"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第三部分：海报作品 -->
+        <section class="full-screen-section" id="section3">
+            <div class="section-content">
+                <div class="section-module">
+                    <div class="module-header">
+                        <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+                            <h2 class="module-title">视觉焦点</h2>
+                            <span class="module-subtitle">海报设计</span>
+                        </div>
+                        <a href="#" class="module-link">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="scroll-wrapper">
+                        <div class="scroll-arrow left" data-target="poster"><i class="fas fa-chevron-left"></i></div>
+                        <div class="scroll-arrow right" data-target="poster"><i class="fas fa-chevron-right"></i></div>
+                        <div class="horizontal-scroll" id="scroll-poster"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第四部分：视频作品（全屏背景视频） -->
+        <section class="full-screen-section video-section" id="section4">
+            <div class="video-container">
+                <video id="bg-video" muted loop playsinline></video>
+                <div class="video-overlay">
+                    <div class="video-header">
+                        <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+                            <h2 class="module-title">光影叙事</h2>
+                            <span class="module-subtitle">视频创作</span>
+                        </div>
+                        <a href="#" class="module-link" style="color:white;">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title" id="video-title"></div>
+                        <div class="video-desc" id="video-desc"></div>
+                    </div>
+                </div>
+                <!-- 自定义控件 -->
+                <div class="video-controls">
+                    <button class="control-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                    <div class="progress-bar">
+                        <span class="time-display" id="currentTime">0:00</span>
+                        <input type="range" id="seekSlider" value="0" step="0.1">
+                        <span class="time-display" id="duration">0:00</span>
+                    </div>
+                    <div class="volume-control">
+                        <button class="control-btn" id="muteBtn"><i class="fas fa-volume-up"></i></button>
+                        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+                    </div>
+                </div>
+                <!-- 左右箭头切换视频 -->
+                <div class="video-arrow left" id="prevVideo"><i class="fas fa-chevron-left"></i></div>
+                <div class="video-arrow right" id="nextVideo"><i class="fas fa-chevron-right"></i></div>
+            </div>
+        </section>
+
+        <!-- 第五部分：文章作品 + 页脚 -->
+        <section class="full-screen-section" id="section5">
+            <div class="section-content">
+                <div class="section-module">
+                    <div class="module-header">
+                        <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+                            <h2 class="module-title">文字温度</h2>
+                            <span class="module-subtitle">文章随笔</span>
+                        </div>
+                        <a href="#" class="module-link">查看全部 <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="scroll-wrapper">
+                        <div class="scroll-arrow left" data-target="article"><i class="fas fa-chevron-left"></i></div>
+                        <div class="scroll-arrow right" data-target="article"><i class="fas fa-chevron-right"></i></div>
+                        <div class="horizontal-scroll" id="scroll-article"></div>
+                    </div>
+                </div>
+                <!-- 页脚 -->
+                <footer class="footer">
+                    <div class="footer-content">
+                        <div class="footer-links">
+                            <a href="#works">作品</a>
+                            <a href="#about">关于</a>
+                            <a href="#contact">联系</a>
+                            <a href="#">隐私政策</a>
+                        </div>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+                            <a href="#"><i class="fab fa-behance"></i> Behance</a>
+                            <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                        </div>
+                        <div>© 2026 创意工作室. 保留所有权利。</div>
+                    </div>
+                </footer>
+            </div>
+        </section>
+    </div>
+
+    <!-- 作品详情模态框 -->
+    <div id="workModal" class="modal">
+        <div class="modal-content" id="modalContent">
+            <!-- 动态加载内容 -->
+        </div>
+    </div>
+
+    <!-- 悬浮二维码 -->
+    <div class="qr-float" id="qrCode">
+        <div class="qr-label">扫码查看作品集</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://your-portfolio.com" alt="作品集二维码">
+    </div>
+
+    <script>
+        // ========== 作品数据 ==========
+        const worksData = { manga: [], poster: [], video: [], article: [] };
+        const categories = ['manga', 'poster', 'video', 'article'];
+        const categoryNames = { manga: '漫画', poster: '海报', video: '视频', article: '文章' };
+        const categoryIcons = { manga: 'fa-book-open', poster: 'fa-image', video: 'fa-video', article: 'fa-newspaper' };
+        
+        // 视频测试URL列表（共10个，可自由替换）
+        const testVideoUrls = [
+            "http://vjs.zencdn.net/v/oceans.mp4",
+            "https://media.w3.org/2010/05/sintel/trailer.mp4",
+            "http://clips.vorwaerts-gmbh.de/big_buck_bunny.mp4",
+            "http://www.w3school.com.cn/example/html5/mov_bbb.mp4",
+            "https://www.w3schools.com/html/movie.mp4",
+            "https://stream7.iqilu.com/10339/upload_transcode/202002/09/20200209105011F0zPoYzHry.mp4",
+            "https://stream7.iqilu.com/10339/upload_transcode/202002/09/20200209104902N3v5Vpxuvb.mp4",
+            "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4",
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+        ];
+
+        for (let cat of categories) {
+            for (let i = 1; i <= 10; i++) {
+                let work = {
+                    id: `${cat}-${i}`,
+                    title: `${categoryNames[cat]}作品 ${i}`,
+                    description: `这是第${i}个${categoryNames[cat]}作品，展现了独特的创意与风格。`,
+                    category: cat,
+                    date: `202${Math.floor(Math.random()*6)}-${String(Math.floor(Math.random()*12)+1).padStart(2,'0')}`,
+                    views: Math.floor(Math.random()*1000) + 100,
+                    likes: Math.floor(Math.random()*100) + 10
+                };
+
+                // 为非视频作品添加随机图片（用于演示，请替换为真实图片URL）
+                if (cat !== 'video') {
+                    work.image = `https://picsum.photos/400/400?random=${cat}${i}`;
+                }
+
+                // 如果是视频分类，添加 videoSrc 属性
+                if (cat === 'video') {
+                    work.videoSrc = testVideoUrls[i-1];
+                }
+
+
+                        // ===== 新增：为漫画作品添加链接 =====
+                if (cat === 'manga') {
+                    // 第一张卡片使用您提供的链接，其他卡片暂时用占位符（您可自行替换）
+                    if (i === 1) {
+                        work.link = 'https://mp.weixin.qq.com/s/Fyj5Symtn4tiQzYBTDfGLg';
+                    } //替换第1个漫画卡片链接，以此类推
+                    if (i === 3) {
+                        work.link = `https://mp.weixin.qq.com/s/_wVDMExONYIXK7FIb9xuXQ`; // 请替换为真实链接
+                    }
+                }
+
+                worksData[cat].push(work);
+            }
+        }
+
+        // ========== 渲染卡片（漫画、海报、文章）- 新样式 ==========
+        function renderScrollCards() {
+            for (let cat of categories) {
+                if (cat === 'video') continue;
+                const container = document.getElementById(`scroll-${cat}`);
+                if (!container) continue;
+                container.innerHTML = worksData[cat].map(work => {
+                    // 判断是否为漫画类别，如果是则使用跳转链接，否则保持模态框
+                    const clickHandler = (work.category === 'manga') 
+                        ? `window.open('${work.link}', '_blank')` 
+                        : `openWorkModal('${work.id}')`;
+                    
+                    return `
+                        <div class="scroll-card category-${work.category}" data-work-id="${work.id}" onclick="${clickHandler}">
+                            <div class="card-image" style="background-image: url('${work.image}');"></div>
+                            <div class="card-info-overlay">
+                                <span class="card-category-tag">${categoryNames[work.category]}</span>
+                                <h3 class="card-title">${work.title}</h3>
+                                <p class="card-description">${work.description}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        renderScrollCards();
+
+        // 部分入场动画
+        const sections = document.querySelectorAll('.full-screen-section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, { threshold: 0.5 });
+        sections.forEach(section => observer.observe(section));
+
+        // ========== 左右箭头控制横向滚动（用于漫画、海报、文章） ==========
+        function setupScrollArrows() {
+            document.querySelectorAll('.scroll-wrapper').forEach(wrapper => {
+                const leftArrow = wrapper.querySelector('.scroll-arrow.left');
+                const rightArrow = wrapper.querySelector('.scroll-arrow.right');
+                const scrollContainer = wrapper.querySelector('.horizontal-scroll');
+                if (!leftArrow || !rightArrow || !scrollContainer) return;
+                leftArrow.addEventListener('click', () => {
+                    const card = scrollContainer.querySelector('.scroll-card');
+                    if (card) {
+                        const cardWidth = card.offsetWidth + parseInt(getComputedStyle(scrollContainer).gap) || 24;
+                        scrollContainer.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+                    }
+                });
+                rightArrow.addEventListener('click', () => {
+                    const card = scrollContainer.querySelector('.scroll-card');
+                    if (card) {
+                        const cardWidth = card.offsetWidth + parseInt(getComputedStyle(scrollContainer).gap) || 24;
+                        scrollContainer.scrollBy({ left: cardWidth, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+        window.addEventListener('load', setupScrollArrows);
+
+        // ========== 视频部分逻辑 ==========
+        const videoWorks = worksData.video;
+        let currentVideoIndex = 0;
+        const videoElement = document.getElementById('bg-video');
+        const videoTitle = document.getElementById('video-title');
+        const videoDesc = document.getElementById('video-desc');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const seekSlider = document.getElementById('seekSlider');
+        const currentTimeSpan = document.getElementById('currentTime');
+        const durationSpan = document.getElementById('duration');
+        const muteBtn = document.getElementById('muteBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const prevBtn = document.getElementById('prevVideo');
+        const nextBtn = document.getElementById('nextVideo');
+
+        function loadVideo(index) {
+            const work = videoWorks[index];
+            videoElement.src = work.videoSrc;
+            videoTitle.textContent = work.title;
+            videoDesc.textContent = work.description;
+            videoElement.load();
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            seekSlider.value = 0;
+            currentTimeSpan.textContent = '0:00';
+        }
+        loadVideo(0);
+
+        videoElement.addEventListener('loadedmetadata', () => {
+            durationSpan.textContent = formatTime(videoElement.duration);
+            seekSlider.max = videoElement.duration;
+        });
+
+        videoElement.addEventListener('timeupdate', () => {
+            currentTimeSpan.textContent = formatTime(videoElement.currentTime);
+            seekSlider.value = videoElement.currentTime;
+        });
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        playPauseBtn.addEventListener('click', () => {
+            if (videoElement.paused) {
+                videoElement.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                videoElement.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        });
+
+        seekSlider.addEventListener('input', () => {
+            videoElement.currentTime = seekSlider.value;
+        });
+
+        muteBtn.addEventListener('click', () => {
+            videoElement.muted = !videoElement.muted;
+            muteBtn.innerHTML = videoElement.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            videoElement.volume = volumeSlider.value;
+            videoElement.muted = false;
+            muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentVideoIndex = (currentVideoIndex - 1 + videoWorks.length) % videoWorks.length;
+            loadVideo(currentVideoIndex);
+            videoElement.play().then(() => {
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }).catch(() => {
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentVideoIndex = (currentVideoIndex + 1) % videoWorks.length;
+            loadVideo(currentVideoIndex);
+            videoElement.play().then(() => {
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }).catch(() => {
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        });
+
+        const videoSection = document.getElementById('section4');
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    videoElement.play().then(() => {
+                        playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                    }).catch(() => {});
+                } else {
+                    videoElement.pause();
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+        }, { threshold: 0.5 });
+        videoObserver.observe(videoSection);
+
+        // ========== 模态框功能 ==========
+        function openWorkModal(workId) {
+            const [category, index] = workId.split('-');
+            const work = worksData[category].find(w => w.id === workId);
+            if (!work) return;
+            const modal = document.getElementById('workModal');
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="modal-header">
+                    <h2>${work.title}</h2>
+                    <button class="close-modal" onclick="closeWorkModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="work-demo" style="background: #202941; color: white; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas ${categoryIcons[category]}" style="font-size: 5rem; opacity: 0.5;"></i>
+                        <p style="margin-left: 20px;">作品预览区域<br><small>此处可嵌入实际作品</small></p>
+                    </div>
+                    <div class="work-full-description">
+                        <h3 style="margin-bottom: 15px;">作品详情</h3>
+                        <p>${work.description} 这是一个完整的作品描述，展示了创作的背景、灵感和技术实现细节。您可以在这里嵌入p5.js动画、视频播放器、长图或文章全文。</p>
+                        <div style="background: #f5f5f7; padding: 20px; border-radius: 16px; margin-top: 30px;">
+                            <h4>作品信息</h4>
+                            <ul style="list-style: none; color: #515154;">
+                                <li><strong>分类：</strong> ${categoryNames[category]}</li>
+                                <li><strong>创作日期：</strong> ${work.date}</li>
+                                <li><strong>浏览量：</strong> ${work.views}</li>
+                                <li><strong>获赞：</strong> ${work.likes}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeWorkModal() {
+            document.getElementById('workModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        document.getElementById('workModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWorkModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeWorkModal();
+        });
+
+        // 二维码点击复制链接
+        document.getElementById('qrCode').addEventListener('click', function() {
+            const dummy = document.createElement('input');
+            dummy.value = window.location.href;
+            document.body.appendChild(dummy);
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            alert('作品集链接已复制到剪贴板！');
+        });
+
+        // 移动端菜单模拟
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            alert('移动端菜单可展开导航链接（此演示为示意）');
+        });
+    </script>
+    <!-- 模态框样式（补充） -->
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+        .modal.active {
+            display: block;
+        }
+        .modal-content {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.3s;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            padding: 30px 40px;
+            border-bottom: 1px solid #e9e9ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #86868b;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: #1d1d1f;
+        }
+        .modal-body {
+            padding: 40px;
+        }
+        .work-demo {
+            width: 100%;
+            height: 500px;
+            background-color: #f5f5f7;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #86868b;
+            border: 1px dashed #d2d2d7;
+        }
+        .scroll-container {
+            scroll-behavior: smooth;
+        }
+        .full-screen-section .section-content {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .full-screen-section.visible .section-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</body>
+</html>
